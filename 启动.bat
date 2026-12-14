@@ -21,9 +21,12 @@ if errorlevel 1 (
     set "PY=python"
 )
 
+set "ADB_DIR=%~dp0platform-tools"
+if exist "%ADB_DIR%\adb.exe" set "PATH=%ADB_DIR%;%PATH%"
+
 where adb >nul 2>&1
 if errorlevel 1 (
-    echo [错误] 未找到 ADB，请安装 platform-tools 并加入 PATH
+    echo [错误] 未找到 ADB，请把 platform-tools 放到本目录或加入 PATH
     pause
     exit /b 1
 )
@@ -31,17 +34,27 @@ if errorlevel 1 (
 echo [检查] ADB 设备...
 adb devices
 echo.
+adb get-state >nul 2>&1
+if errorlevel 1 (
+    echo [错误] 没有已连接的设备。请用手机 USB 连接并开启「USB 调试」，
+    echo        或在模拟器里开启 ADB 调试后执行: adb connect 127.0.0.1:7555
+    pause
+    exit /b 1
+)
 
 %PY% -c "import cv2, numpy, rapidocr_onnxruntime" >nul 2>&1
 if errorlevel 1 (
-    echo [提示] 未安装 OCR 兜底依赖，主通道 uiautomator 仍可正常运行。
-    echo        如需 WebView 广告的兜底识别，执行：pip install -r requirements.txt
-    echo.
+    echo [错误] OCR 依赖未安装，这是主通道，必须安装：
+    echo        pip install -r requirements.txt
+    pause
+    exit /b 1
 )
 
 echo [启动] qishui_auto.py
 echo 停止请按 Ctrl + C
 echo.
+rem 无缓冲：日志被重定向到文件时也能实时看到点击记录
+set "PYTHONUNBUFFERED=1"
 %PY% qishui_auto.py
 
 echo.

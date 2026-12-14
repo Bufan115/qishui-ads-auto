@@ -1,9 +1,21 @@
+# 运行产物
 debug_clicks/
 __pycache__/
 *.pyc
+*.pyo
 *.bak
 
-# 调试截图（不提交）
-*.png
-*.jpg
-*.jpeg
+# 调试截图 / 临时抓图（脚本自己写的，不提交）
+/*.png
+/*.jpg
+/*.jpeg
+/*.log
+/*.err
+
+# 临时探针脚本
+/_*.py
+/_probe/
+/run.log
+
+# 第三方工具：platform-tools 体积大且是 Google 的二进制，让用户自己装
+/platform-tools/
